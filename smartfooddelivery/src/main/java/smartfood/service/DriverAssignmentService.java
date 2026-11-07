@@ -1,7 +1,6 @@
-
-
 package smartfood.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import smartfood.domain.Driver;
@@ -24,10 +23,28 @@ public class DriverAssignmentService {
             throw new IllegalArgumentException("Order cannot be null");
         }
 
-        Driver driver = strategy.selectDriver(drivers);
+        List<Driver> eligibleDrivers = new ArrayList<>();
+
+        if (drivers != null) {
+            for (Driver driver : drivers) {
+                if (driver != null
+                        && driver.isAvailable()
+                        && driver.canDeliver(order)) {
+                    eligibleDrivers.add(driver);
+                }
+            }
+        }
+
+        if (eligibleDrivers.isEmpty()) {
+            throw new IllegalStateException(
+                    "No eligible driver is available");
+        }
+
+        Driver driver = strategy.selectDriver(eligibleDrivers);
 
         if (driver == null) {
-            throw new IllegalStateException("No available driver");
+            throw new IllegalStateException(
+                    "No eligible driver is available");
         }
 
         order.assignDriver(driver);

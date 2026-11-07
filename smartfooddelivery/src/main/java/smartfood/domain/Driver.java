@@ -1,5 +1,3 @@
-
-
 package smartfood.domain;
 
 public class Driver {
@@ -19,7 +17,6 @@ public class Driver {
             String name,
             double distanceToRestaurant,
             double speed) {
-
         if (distanceToRestaurant < 0) {
             throw new IllegalArgumentException(
                     "Distance cannot be negative");
@@ -55,6 +52,14 @@ public class Driver {
 
     public double getSpeed() {
         return speed;
+    }
+
+    public DriverType getDriverType() {
+        return DriverType.GENERIC;
+    }
+
+    public boolean canDeliver(Order order) {
+        return order != null;
     }
 
     public boolean isAvailable() {
