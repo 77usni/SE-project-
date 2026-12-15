@@ -1,7 +1,6 @@
 package smartfood.service;
 
 import smartfood.domain.Order;
-import smartfood.domain.OrderStatus;
 import smartfood.domain.Payment;
 
 public class CashPaymentService implements PaymentService {
@@ -10,22 +9,7 @@ public class CashPaymentService implements PaymentService {
     public Payment processCashPayment(
             Order order,
             double amountReceived) {
-        if (order == null) {
-            throw new IllegalArgumentException(
-                    "Order cannot be null");
-        }
-
-        if (order.getStatus() == OrderStatus.CANCELLED) {
-            throw new IllegalStateException(
-                    "Cancelled orders cannot be paid");
-        }
-
-        if (Double.isNaN(amountReceived)
-                || Double.isInfinite(amountReceived)
-                || amountReceived < 0) {
-            throw new IllegalArgumentException(
-                    "Received amount must be a non-negative number");
-        }
+        PaymentService.validateCashPayment(order, amountReceived);
 
         double amountDue = order.getTotal();
 

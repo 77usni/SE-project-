@@ -1,5 +1,6 @@
 package smartfood.domain;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -11,9 +12,14 @@ public class ScheduledOrder extends Order {
             int orderId,
             List<OrderItem> items,
             LocalDateTime scheduledDeliveryTime) {
+        this(Clock.systemDefaultZone(), orderId, items, scheduledDeliveryTime);
+    }
+
+    ScheduledOrder(Clock clock, int orderId, List<OrderItem> items,
+            LocalDateTime scheduledDeliveryTime) {
         super(orderId, items);
         this.scheduledDeliveryTime =
-                validateFutureTime(scheduledDeliveryTime);
+                validateFutureTime(scheduledDeliveryTime, clock);
     }
 
     public ScheduledOrder(
@@ -21,13 +27,18 @@ public class ScheduledOrder extends Order {
             List<OrderItem> items,
             user customer,
             LocalDateTime scheduledDeliveryTime) {
-        super(orderId, items, customer);
-        this.scheduledDeliveryTime =
-                validateFutureTime(scheduledDeliveryTime);
+        this(Clock.systemDefaultZone(), orderId, items, customer, scheduledDeliveryTime);
     }
 
-    private LocalDateTime validateFutureTime(LocalDateTime time) {
-        if (time == null || !time.isAfter(LocalDateTime.now())) {
+    ScheduledOrder(Clock clock, int orderId, List<OrderItem> items,
+            user customer, LocalDateTime scheduledDeliveryTime) {
+        super(orderId, items, customer);
+        this.scheduledDeliveryTime =
+                validateFutureTime(scheduledDeliveryTime, clock);
+    }
+
+    private static LocalDateTime validateFutureTime(LocalDateTime time, Clock clock) {
+        if (time == null || !time.isAfter(LocalDateTime.now(clock))) {
             throw new IllegalArgumentException(
                     "Scheduled delivery time must be in the future");
         }

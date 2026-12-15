@@ -3,6 +3,9 @@ package smartfood.domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -11,6 +14,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class OrderTypeTest {
+
+    private final Clock clock = Clock.fixed(
+            Instant.parse("2026-12-31T00:00:00Z"), ZoneOffset.UTC);
 
     @Test
     void testStandardOrderType() {
@@ -32,7 +38,7 @@ public class OrderTypeTest {
     void testScheduledOrderTypeAndDeliveryTime() {
         LocalDateTime deliveryTime =
                 LocalDateTime.of(2027, 1, 1, 18, 30);
-        ScheduledOrder order = new ScheduledOrder(
+        ScheduledOrder order = new ScheduledOrder(clock,
                 3, Collections.emptyList(), deliveryTime);
 
         assertEquals(OrderType.SCHEDULED, order.getOrderType());
@@ -46,7 +52,7 @@ public class OrderTypeTest {
         List<Order> orders = Arrays.asList(
                 new StandardOrder(4, Collections.emptyList()),
                 new ExpressOrder(5, Collections.emptyList()),
-                new ScheduledOrder(
+                new ScheduledOrder(clock,
                         6,
                         Collections.emptyList(),
                         LocalDateTime.of(2027, 1, 2, 12, 0)));

@@ -2,13 +2,30 @@
 package smartfood.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import smartfood.domain.Order;
 import smartfood.domain.OrderItem;
+import smartfood.domain.Payment;
 import smartfood.domain.Restaurant;
 import smartfood.domain.RestaurantMenuItem;
 
 public class OrderService {
+
+    private final PaymentService paymentService;
+
+    public OrderService() {
+        this(new CashPaymentService());
+    }
+
+    public OrderService(PaymentService paymentService) {
+        this.paymentService = Objects.requireNonNull(paymentService, "paymentService");
+    }
+
+    public Payment payInCash(Order order, double amountReceived) {
+        PaymentService.validateCashPayment(order, amountReceived);
+        return paymentService.processCashPayment(order, amountReceived);
+    }
 
     public Order placeOrder(int orderId, List<OrderItem> items) {
         if (items == null || items.isEmpty()) {
