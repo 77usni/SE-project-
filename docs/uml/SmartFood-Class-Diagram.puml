@@ -46,6 +46,7 @@ class Order [[java:smartfood.domain.Order]] {
 	-ensurePriceEditable(): void
 	-ensureNotDelivered(): void
 	-changeStatus(newStatus: OrderStatus): void
+	+chargeCashOnce(amountReceived: double, processor: PaymentService): Payment
 	+recordPayment(receipt: Payment): void
 	+getOrderId(): int
 	+getItems(): List<OrderItem>
@@ -375,32 +376,27 @@ class loginService [[java:smartfood.service.loginService]] {
 	+login(u: user, email: String, password: String): String
 }
 }
-MotorcycleDriver --> "1" DriverType : getDriverType()
-Driver <|-- MotorcycleDriver
-ElectricVehicleDriver --> "1" DriverType : getDriverType()
-Driver <|-- ElectricVehicleDriver
-CarDriver --> "1" DriverType : getDriverType()
-Driver <|-- CarDriver
 RestaurantMenuItem --> "1" Restaurant : restaurant
 RestaurantMenuItem --> "1" Meal : meal
 RestaurantMenuItem --> "1" Restaurant : getRestaurant()
 RestaurantMenuItem --> "1" Meal : getMeal()
+BicycleDriver --> "1" DriverType : getDriverType()
+Driver <|-- BicycleDriver
 DeliveryDetails --> "1" Restaurant : restaurant
 OrderItem --> "1" RestaurantMenuItem : menuItem
 OrderItem --> "1" RestaurantMenuItem : getMenuItem()
-StandardOrder --> "1" OrderType : getOrderType()
-Order <|-- StandardOrder
-ScheduledOrder --> "1" OrderType : getOrderType()
-Order <|-- ScheduledOrder
-Driver --> "1" DriverStatus : status
-Driver --> "1" DriverStatus : getStatus()
-Driver --> "1" DriverType : getDriverType()
-BicycleDriver --> "1" DriverType : getDriverType()
-Driver <|-- BicycleDriver
+CarDriver --> "1" DriverType : getDriverType()
+Driver <|-- CarDriver
+MotorcycleDriver --> "1" DriverType : getDriverType()
+Driver <|-- MotorcycleDriver
 Payment --> "1" PaymentMethod : method
 Payment --> "1" PaymentStatus : status
 Payment --> "1" PaymentMethod : getMethod()
 Payment --> "1" PaymentStatus : getStatus()
+StandardOrder --> "1" OrderType : getOrderType()
+Order <|-- StandardOrder
+ScheduledOrder --> "1" OrderType : getOrderType()
+Order <|-- ScheduledOrder
 ExpressOrder --> "1" OrderType : getOrderType()
 Order <|-- ExpressOrder
 Order --> "1" OrderStatus : status
@@ -413,24 +409,29 @@ Order --> "1" OrderStatus : getStatus()
 Order --> "0..1" Driver : getAssignedDriver()
 Order --> "0..1" user : getCustomer()
 Order --> "1" OrderType : getOrderType()
-PricingStrategy <|.. PromotionalPricingStrategy
-PricingStrategy <|.. NormalPricingStrategy
-DriverAssignmentService --> "1" DriverSelectionStrategy : strategy
-NotificationService <|.. LoggingNotificationService
-DriverSelectionStrategy <|.. FirstAvailableDriverStrategy
-PaymentService <|.. CashPaymentService
-OrderNotificationObserver --> "1" NotificationService : notificationService
-OrderStatusObserver <|.. OrderNotificationObserver
-PricingStrategy <|.. PeakHourPricingStrategy
-DriverSelectionStrategy <|.. NearestDriverStrategy
+ElectricVehicleDriver --> "1" DriverType : getDriverType()
+Driver <|-- ElectricVehicleDriver
+Driver --> "1" DriverStatus : status
+Driver --> "1" DriverStatus : getStatus()
+Driver --> "1" DriverType : getDriverType()
 OrderService --> "1" PaymentService : paymentService
 OrderService --> "1" OrderNotificationObserver : observer
+PricingStrategy <|.. PeakHourPricingStrategy
+OrderNotificationObserver --> "1" NotificationService : notificationService
+OrderStatusObserver <|.. OrderNotificationObserver
+PaymentService <|.. CashPaymentService
+DriverSelectionStrategy <|.. FirstAvailableDriverStrategy
+PricingStrategy <|.. PromotionalPricingStrategy
 DeliveryCostStrategy <|.. DistanceBasedDeliveryCostStrategy
-PricingStrategy <|.. ExpressDeliveryPricingStrategy
+NotificationService <|.. LoggingNotificationService
 DriverSelectionStrategy <|.. FastestDriverStrategy
-Restaurant --> "0..*" RestaurantMenuItem : menuItems
+PricingStrategy <|.. NormalPricingStrategy
+DriverSelectionStrategy <|.. NearestDriverStrategy
+PricingStrategy <|.. ExpressDeliveryPricingStrategy
+DriverAssignmentService --> "1" DriverSelectionStrategy : strategy
 Order --> "1..*" OrderItem : items
 Order --> "0..*" OrderStatusObserver : statusObservers
+Restaurant --> "0..*" RestaurantMenuItem : menuItems
 
 BicycleDriver -[hidden]down-> MotorcycleDriver
 CarDriver -[hidden]down-> ElectricVehicleDriver
@@ -446,4 +447,3 @@ MenuService -[hidden]down-> RestaurantService
 RestaurantService -[hidden]down-> Meal
 DistanceBasedDeliveryCostStrategy -[hidden]down-> loginService
 @enduml
-

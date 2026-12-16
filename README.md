@@ -57,14 +57,14 @@ PENDING → CONFIRMED → PREPARING → READY → OUT_FOR_DELIVERY → DELIVERED
 
 JUnit 5 runs the tests. Mockito isolates [notification delivery](smartfooddelivery/src/test/java/smartfood/service/RestaurantDriverNotificationTest.java), [payment processing](smartfooddelivery/src/test/java/smartfood/service/OrderPaymentTest.java) and the [clock used for scheduling](smartfooddelivery/src/test/java/smartfood/domain/ScheduledOrderClockTest.java).
 
-**Local verification on 16 December 2026** — 181 tests passed, with no failures, errors or skipped tests. The figures below are a snapshot of this build.
+**Local verification on 16 December 2026** — 182 tests passed, with no failures, errors or skipped tests. The figures below are a snapshot of this build.
 
 | JaCoCo metric | Covered | Total | Coverage |
 | --- | ---: | ---: | ---: |
-| Instructions | 2,512 | 2,721 | 92.32% |
+| Instructions | 2,511 | 2,720 | 92.32% |
 | Branches | 361 | 418 | 86.36% |
 | Lines | 651 | 699 | 93.13% |
-| Methods | 201 | 215 | 93.49% |
+| Methods | 202 | 216 | 93.52% |
 
 After `mvn clean verify`, open `target/site/jacoco/index.html` for interactive coverage. Individual test results are in `target/surefire-reports/`. The XML report for SonarCloud is `target/site/jacoco/jacoco.xml`.
 
