@@ -43,12 +43,12 @@ public class DriverTypeRulesTest {
         Order largerOrder = new Order(
                 5,
                 Arrays.asList(
-                        new OrderItem(null, 4, 10.0),
-                        new OrderItem(null, 5, 10.0)));
+                        OrderFixtures.item(4, 10.0),
+                        OrderFixtures.item(5, 10.0)));
         Order oversizedOrder = new Order(
                 6,
                 Collections.singletonList(
-                        new OrderItem(null, 11, 10.0)));
+                        OrderFixtures.item(11, 10.0)));
 
         assertTrue(driver.canDeliver(largerOrder));
         assertFalse(driver.canDeliver(oversizedOrder));
@@ -102,7 +102,7 @@ public class DriverTypeRulesTest {
     }
 
     private Order createOrder(int orderId, double distanceKm) {
-        Order order = new Order(orderId, Collections.emptyList());
+        Order order = new Order(orderId, OrderFixtures.items());
         order.calculateDeliveryCost(
                 distanceKm,
                 new DistanceBasedDeliveryCostStrategy(0.0));

@@ -2,10 +2,11 @@
 
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
-import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ public class DriverAssignmentServiceTest {
 
     @Test
     void testAssignAvailableDriver() {
-        Order order = new Order(1, Collections.emptyList());
+        Order order = new Order(1, OrderFixtures.items());
         Driver driver = new Driver(1, "Ali", 5.0, 30.0);
         DriverAssignmentService service =
                 new DriverAssignmentService(
@@ -33,7 +34,7 @@ public class DriverAssignmentServiceTest {
 
     @Test
     void testSkipsBusyDriverAndAssignsAvailableDriver() {
-        Order order = new Order(2, Collections.emptyList());
+        Order order = new Order(2, OrderFixtures.items());
         Driver busyDriver = new Driver(1, "Ahmad", 2.0, 40.0);
         Driver availableDriver = new Driver(2, "Ali", 5.0, 30.0);
         busyDriver.markBusy();
@@ -52,7 +53,7 @@ public class DriverAssignmentServiceTest {
 
     @Test
     void testRejectsAssignmentWhenNoDriverIsAvailable() {
-        Order order = new Order(3, Collections.emptyList());
+        Order order = new Order(3, OrderFixtures.items());
         Driver busyDriver = new Driver(1, "Ahmad", 2.0, 40.0);
         busyDriver.markBusy();
 
@@ -66,7 +67,7 @@ public class DriverAssignmentServiceTest {
 
     @Test
     void testRejectsAssignmentWhenDriverListIsNull() {
-        Order order = new Order(4, Collections.emptyList());
+        Order order = new Order(4, OrderFixtures.items());
         DriverAssignmentService service =
                 new DriverAssignmentService(
                         new FirstAvailableDriverStrategy());
@@ -92,7 +93,7 @@ public class DriverAssignmentServiceTest {
     void testNearestStrategySelectsClosestAvailableDriver() {
         Driver fartherDriver = new Driver(1, "Ahmad", 8.0, 40.0);
         Driver nearestDriver = new Driver(2, "Ali", 3.0, 25.0);
-        Order order = new Order(5, Collections.emptyList());
+        Order order = new Order(5, OrderFixtures.items());
         DriverAssignmentService service =
                 new DriverAssignmentService(new NearestDriverStrategy());
 
@@ -109,7 +110,7 @@ public class DriverAssignmentServiceTest {
         Driver nextClosestDriver = new Driver(2, "Ali", 5.0, 25.0);
         closestDriver.markBusy();
 
-        Order order = new Order(6, Collections.emptyList());
+        Order order = new Order(6, OrderFixtures.items());
         DriverAssignmentService service =
                 new DriverAssignmentService(new NearestDriverStrategy());
 
@@ -125,7 +126,7 @@ public class DriverAssignmentServiceTest {
     void testFastestStrategySelectsFastestAvailableDriver() {
         Driver slowerDriver = new Driver(1, "Ahmad", 2.0, 25.0);
         Driver fasterDriver = new Driver(2, "Ali", 8.0, 40.0);
-        Order order = new Order(7, Collections.emptyList());
+        Order order = new Order(7, OrderFixtures.items());
         DriverAssignmentService service =
                 new DriverAssignmentService(new FastestDriverStrategy());
 
@@ -142,7 +143,7 @@ public class DriverAssignmentServiceTest {
         Driver nextFastestDriver = new Driver(2, "Ali", 5.0, 30.0);
         fastestDriver.markBusy();
 
-        Order order = new Order(8, Collections.emptyList());
+        Order order = new Order(8, OrderFixtures.items());
         DriverAssignmentService service =
                 new DriverAssignmentService(new FastestDriverStrategy());
 
@@ -159,8 +160,8 @@ public class DriverAssignmentServiceTest {
         Driver busyDriver = new Driver(1, "Ahmad", 2.0, 40.0);
         busyDriver.markBusy();
 
-        Order nearestOrder = new Order(9, Collections.emptyList());
-        Order fastestOrder = new Order(10, Collections.emptyList());
+        Order nearestOrder = new Order(9, OrderFixtures.items());
+        Order fastestOrder = new Order(10, OrderFixtures.items());
 
         DriverAssignmentService nearestService =
                 new DriverAssignmentService(new NearestDriverStrategy());

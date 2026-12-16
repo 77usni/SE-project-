@@ -13,7 +13,7 @@ public class OrderTest {
 
     @Test
     void testOrderStartsPending() {
-        OrderItem item = new OrderItem(null, 2, 10.0);
+        OrderItem item = OrderFixtures.item(2, 10.0);
         Order order = new Order(1, Arrays.asList(item));
 
         assertEquals(OrderStatus.PENDING, order.getStatus());
@@ -21,8 +21,8 @@ public class OrderTest {
 
     @Test
     void testCalculateTotal() {
-        OrderItem item1 = new OrderItem(null, 2, 10.0);
-        OrderItem item2 = new OrderItem(null, 3, 5.0);
+        OrderItem item1 = OrderFixtures.item(2, 10.0);
+        OrderItem item2 = OrderFixtures.item(3, 5.0);
         Order order = new Order(1, Arrays.asList(item1, item2));
 
         assertEquals(35.0, order.calculateTotal(), 0.001);
@@ -31,7 +31,7 @@ public class OrderTest {
 
     @Test
     void testOrderId() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         Order order = new Order(15, Arrays.asList(item));
 
         assertEquals(15, order.getOrderId());
@@ -39,7 +39,7 @@ public class OrderTest {
 
     @Test
     void testGetItems() {
-        OrderItem item = new OrderItem(null, 2, 12.0);
+        OrderItem item = OrderFixtures.item(2, 12.0);
         Order order = new Order(1, Arrays.asList(item));
 
         assertEquals(1, order.getItems().size());
@@ -48,7 +48,7 @@ public class OrderTest {
 
     @Test
     void testItemsListIsCopied() {
-        OrderItem item = new OrderItem(null, 1, 10.0);
+        OrderItem item = OrderFixtures.item(1, 10.0);
         List<OrderItem> items = new ArrayList<>();
         items.add(item);
 
@@ -60,7 +60,7 @@ public class OrderTest {
 
     @Test
     void testCancelPendingOrder() {
-        OrderItem item = new OrderItem(null, 2, 10.0);
+        OrderItem item = OrderFixtures.item(2, 10.0);
         Order order = new Order(1, Arrays.asList(item));
 
         assertDoesNotThrow(() -> order.cancel());
@@ -69,7 +69,7 @@ public class OrderTest {
 
     @Test
     void testCannotCancelPreparingOrder() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         Order order = new Order(2, Arrays.asList(item));
 
         order.confirm();
@@ -83,7 +83,7 @@ public class OrderTest {
 
     @Test
     void testCannotCancelTwice() {
-        OrderItem item = new OrderItem(null, 1, 15.0);
+        OrderItem item = OrderFixtures.item(1, 15.0);
         Order order = new Order(3, Arrays.asList(item));
 
         order.cancel();
@@ -96,7 +96,7 @@ public class OrderTest {
 
     @Test
     void testCannotPrepareCancelledOrder() {
-        OrderItem item = new OrderItem(null, 1, 25.0);
+        OrderItem item = OrderFixtures.item(1, 25.0);
         Order order = new Order(4, Arrays.asList(item));
 
         order.cancel();
@@ -109,7 +109,7 @@ public class OrderTest {
 
     @Test
     void testCompleteOrderLifecycle() {
-        Order order = new Order(5, new ArrayList<>());
+        Order order = new Order(5, OrderFixtures.items());
 
         order.confirm();
         assertEquals(OrderStatus.CONFIRMED, order.getStatus());
@@ -129,7 +129,7 @@ public class OrderTest {
 
     @Test
     void testRejectsInvalidStatusTransition() {
-        Order order = new Order(6, new ArrayList<>());
+        Order order = new Order(6, OrderFixtures.items());
 
         assertThrows(IllegalStateException.class,
                 () -> order.startPreparing());
@@ -139,7 +139,7 @@ public class OrderTest {
 
     @Test
     void testDeliveredOrderCannotBeModified() {
-        Order order = new Order(7, new ArrayList<>());
+        Order order = new Order(7, OrderFixtures.items());
 
         order.confirm();
         order.startPreparing();

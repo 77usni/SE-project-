@@ -43,7 +43,7 @@ class DriverBoundaryTest {
     }
 
     private void checkLimit(Driver driver, double limit) {
-        Order order = new Order(1, Collections.singletonList(new OrderItem(null, 1, 10)));
+        Order order = new Order(1, Collections.singletonList(OrderFixtures.item(1, 10)));
         assertFalse(driver.canDeliver(null));
         order.calculateDeliveryCost(limit, km -> km);
         assertTrue(driver.canDeliver(order));
@@ -56,8 +56,8 @@ class DriverBoundaryTest {
         CarDriver car = new CarDriver(1, "Ali", 1, 30);
         assertEquals(10, car.getMaxOrderUnits());
         assertFalse(car.canDeliver(null));
-        OrderItem six = new OrderItem(null, 6, 1);
-        assertTrue(car.canDeliver(new Order(1, Arrays.asList(six, new OrderItem(null, 4, 1)))));
+        OrderItem six = OrderFixtures.item(6, 1);
+        assertTrue(car.canDeliver(new Order(1, Arrays.asList(six, OrderFixtures.item(4, 1)))));
         assertFalse(car.canDeliver(new Order(2, Arrays.asList(six, six))));
         Order malformed = mock(Order.class);
         when(malformed.getItems()).thenReturn(Collections.singletonList(new OrderItem(null, -1, 1)));
@@ -74,7 +74,7 @@ class DriverBoundaryTest {
         assertThrows(IllegalStateException.class, driver::markBusy);
         driver.markAvailable();
         assertTrue(driver.isAvailable());
-        Order order = new Order(1, Collections.emptyList());
+        Order order = new Order(1, OrderFixtures.items());
         order.assignDriver(driver);
         assertEquals(7, order.getAssignedDriver().getId());
         assertEquals("Sara", order.getAssignedDriver().getName());

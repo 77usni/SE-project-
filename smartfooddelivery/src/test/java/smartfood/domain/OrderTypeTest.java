@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +20,7 @@ public class OrderTypeTest {
     @Test
     void testStandardOrderType() {
         Order order = new StandardOrder(
-                1, Collections.emptyList());
+                1, OrderFixtures.items());
 
         assertEquals(OrderType.STANDARD, order.getOrderType());
     }
@@ -29,7 +28,7 @@ public class OrderTypeTest {
     @Test
     void testExpressOrderType() {
         Order order = new ExpressOrder(
-                2, Collections.emptyList());
+                2, OrderFixtures.items());
 
         assertEquals(OrderType.EXPRESS, order.getOrderType());
     }
@@ -39,7 +38,7 @@ public class OrderTypeTest {
         LocalDateTime deliveryTime =
                 LocalDateTime.of(2027, 1, 1, 18, 30);
         ScheduledOrder order = new ScheduledOrder(clock,
-                3, Collections.emptyList(), deliveryTime);
+                3, OrderFixtures.items(), deliveryTime);
 
         assertEquals(OrderType.SCHEDULED, order.getOrderType());
         assertEquals(
@@ -50,11 +49,11 @@ public class OrderTypeTest {
     @Test
     void testDifferentOrderTypesCanBeHandledPolymorphically() {
         List<Order> orders = Arrays.asList(
-                new StandardOrder(4, Collections.emptyList()),
-                new ExpressOrder(5, Collections.emptyList()),
+                new StandardOrder(4, OrderFixtures.items()),
+                new ExpressOrder(5, OrderFixtures.items()),
                 new ScheduledOrder(clock,
                         6,
-                        Collections.emptyList(),
+                        OrderFixtures.items(),
                         LocalDateTime.of(2027, 1, 2, 12, 0)));
 
         assertTrue(orders.get(0) instanceof Order);

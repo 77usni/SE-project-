@@ -19,14 +19,53 @@ public class Order {
     private List<OrderStatusObserver> statusObservers;
     private PricingStrategy pricingStrategy;
 
+    private Payment completedPayment;
+
     public Order(int orderId, List<OrderItem> items) {
+        this(orderId, items, null, null);
+    }
+
+    protected Order(int orderId, List<OrderItem> items, user customer, DeliveryDetails delivery) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Order cannot be empty");
+        }
+        this.customer = customer;
         this.orderId = orderId;
         this.items = new ArrayList<>(items);
         this.status = OrderStatus.PENDING;
         this.deliveryDistanceKm = 0;
         this.deliveryCost = 0;
         this.statusObservers = new ArrayList<>();
-        this.total = calculateFoodTotal() + deliveryCost;
+        this.total = validateItems(delivery);
+    }
+
+    private double validateItems(DeliveryDetails delivery) {
+        Restaurant source = null;
+        for (OrderItem item : items) {
+            if (item == null || item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Invalid order item or quantity");
+            }
+            RestaurantMenuItem menu = item.getMenuItem();
+            if (menu == null || !menu.isAvailable() || menu.getRestaurant() == null
+                    || !Double.isFinite(item.getUnitPrice()) || item.getUnitPrice() < 0) {
+                throw new IllegalArgumentException("Invalid or unavailable menu item");
+            }
+            if (source != null && source != menu.getRestaurant()) {
+                throw new IllegalArgumentException("Items must belong to one restaurant");
+            }
+            source = menu.getRestaurant();
+        }
+        double subtotal = calculateFoodTotal();
+        if (!Double.isFinite(subtotal) || !Double.isFinite(source.getMinimumOrderValue())
+                || subtotal < source.getMinimumOrderValue()) {
+            throw new IllegalArgumentException("Invalid subtotal or below minimum order value");
+        }
+        if (delivery != null) {
+            delivery.validateFor(source);
+        } else if (source.getDeliveryZone() != null && !source.getDeliveryZone().trim().isEmpty()) {
+            throw new IllegalArgumentException("Delivery address and zone are required");
+        }
+        return subtotal;
     }
 
     public Order(int orderId, List<OrderItem> items, user customer) {
@@ -59,10 +98,10 @@ public class Order {
                 calculateTotal(), pricingStrategy);
     }
 
-    public double calculateDeliveryCost(
+    public synchronized double calculateDeliveryCost(
             double distanceKm,
             DeliveryCostStrategy strategy) {
-        ensureNotDelivered();
+        ensurePriceEditable();
 
         if (Double.isNaN(distanceKm)
                 || Double.isInfinite(distanceKm)
@@ -76,6 +115,9 @@ public class Order {
                     "Delivery cost strategy cannot be null");
         }
 
+        if (assignedDriver != null && distanceKm != deliveryDistanceKm) {
+            throw new IllegalStateException("Set delivery distance before assigning a driver");
+        }
         double calculatedCost = strategy.calculateCost(distanceKm);
 
         if (Double.isNaN(calculatedCost)
@@ -98,8 +140,8 @@ public class Order {
         return deliveryCost;
     }
 
-    public double applyPricingStrategy(PricingStrategy strategy) {
-        ensureNotDelivered();
+    public synchronized double applyPricingStrategy(PricingStrategy strategy) {
+        ensurePriceEditable();
 
         if (strategy == null) {
             throw new IllegalArgumentException(
@@ -208,6 +250,9 @@ public class Order {
                     "A driver is already assigned to this order");
         }
 
+        if (status == OrderStatus.CANCELLED || !driver.canDeliver(this)) {
+            throw new IllegalStateException("Order or driver is not eligible for assignment");
+        }
         if (!driver.isAvailable()) {
             throw new IllegalStateException("Driver is not available");
         }
@@ -236,6 +281,13 @@ public class Order {
         statusObservers.remove(observer);
     }
 
+    private void ensurePriceEditable() {
+        ensureNotDelivered();
+        if (completedPayment != null || status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot reprice a paid or cancelled order");
+        }
+    }
+
     private void ensureNotDelivered() {
         if (status == OrderStatus.DELIVERED) {
             throw new IllegalStateException(
@@ -246,11 +298,34 @@ public class Order {
     private void changeStatus(OrderStatus newStatus) {
         OrderStatus previousStatus = status;
         status = newStatus;
+        if (assignedDriver != null
+                && (newStatus == OrderStatus.DELIVERED || newStatus == OrderStatus.CANCELLED)) {
+            assignedDriver.markAvailable();
+        }
 
         for (OrderStatusObserver observer
                 : new ArrayList<>(statusObservers)) {
             observer.onStatusChanged(
                     this, previousStatus, newStatus);
+        }
+    }
+
+    public synchronized Payment getCompletedPayment() {
+        return completedPayment;
+    }
+
+    public synchronized void recordPayment(Payment receipt) {
+        if (status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Cancelled orders cannot be paid");
+        }
+        if (receipt == null || receipt.getOrderId() != orderId || receipt.getAmountDue() != total) {
+            throw new IllegalArgumentException("Payment does not match the order");
+        }
+        if (completedPayment != null) {
+            throw new IllegalStateException("Order already paid");
+        }
+        if (receipt.getStatus() == PaymentStatus.COMPLETED) {
+            completedPayment = receipt;
         }
     }
 

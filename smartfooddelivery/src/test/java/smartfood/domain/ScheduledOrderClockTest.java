@@ -11,7 +11,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,21 +29,21 @@ class ScheduledOrderClockTest {
     @Test
     void rejectsPastTimeAcrossYearBoundary() {
         assertThrows(IllegalArgumentException.class,
-                () -> new ScheduledOrder(clock, 1, Collections.emptyList(), now.minusNanos(1)));
+                () -> new ScheduledOrder(clock, 1, OrderFixtures.items(), now.minusNanos(1)));
         verify(clock).instant();
     }
 
     @Test
     void rejectsExactCurrentTime() {
         assertThrows(IllegalArgumentException.class,
-                () -> new ScheduledOrder(clock, 2, Collections.emptyList(), now));
+                () -> new ScheduledOrder(clock, 2, OrderFixtures.items(), now));
         verify(clock).instant();
     }
 
     @Test
     void acceptsFirstInstantInTheFuture() {
         LocalDateTime delivery = now.plusNanos(1);
-        ScheduledOrder order = new ScheduledOrder(clock, 3, Collections.emptyList(), delivery);
+        ScheduledOrder order = new ScheduledOrder(clock, 3, OrderFixtures.items(), delivery);
         assertEquals(delivery, order.getScheduledDeliveryTime());
         verify(clock).instant();
     }
@@ -53,8 +52,8 @@ class ScheduledOrderClockTest {
     void customerOrderUsesSameTimeBoundary() {
         user customer = new user(4, "Customer", "customer@example.org", "test", "CUSTOMER");
         assertThrows(IllegalArgumentException.class,
-                () -> new ScheduledOrder(clock, 4, Collections.emptyList(), customer, now));
-        ScheduledOrder order = new ScheduledOrder(clock, 5, Collections.emptyList(),
+                () -> new ScheduledOrder(clock, 4, OrderFixtures.items(), customer, now));
+        ScheduledOrder order = new ScheduledOrder(clock, 5, OrderFixtures.items(),
                 customer, now.plusMinutes(1));
         assertSame(customer, order.getCustomer());
         assertEquals(now.plusMinutes(1), order.getScheduledDeliveryTime());

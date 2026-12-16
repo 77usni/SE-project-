@@ -8,6 +8,12 @@ public class ScheduledOrder extends Order {
 
     private final LocalDateTime scheduledDeliveryTime;
 
+    public ScheduledOrder(int id, List<OrderItem> items, user customer,
+            DeliveryDetails delivery, LocalDateTime time) {
+        super(id, items, customer, delivery);
+        this.scheduledDeliveryTime = validateFutureTime(time, Clock.systemDefaultZone());
+    }
+
     public ScheduledOrder(
             int orderId,
             List<OrderItem> items,

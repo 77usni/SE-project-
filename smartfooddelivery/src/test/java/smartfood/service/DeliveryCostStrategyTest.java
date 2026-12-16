@@ -2,6 +2,8 @@
 
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -47,7 +49,7 @@ public class DeliveryCostStrategyTest {
 
     @Test
     void testOrderIncludesDeliveryCostInTotal() {
-        OrderItem item = new OrderItem(null, 2, 10.0);
+        OrderItem item = OrderFixtures.item(2, 10.0);
         Order order = new Order(1, Collections.singletonList(item));
         DistanceBasedDeliveryCostStrategy strategy =
                 new DistanceBasedDeliveryCostStrategy(2.0);
@@ -63,7 +65,7 @@ public class DeliveryCostStrategyTest {
 
     @Test
     void testRecalculatingDeliveryCostUpdatesTotal() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         Order order = new Order(2, Collections.singletonList(item));
         DistanceBasedDeliveryCostStrategy strategy =
                 new DistanceBasedDeliveryCostStrategy(3.0);
@@ -78,7 +80,7 @@ public class DeliveryCostStrategyTest {
 
     @Test
     void testRejectsNullStrategy() {
-        Order order = new Order(3, Collections.emptyList());
+        Order order = new Order(3, OrderFixtures.items());
 
         assertThrows(IllegalArgumentException.class,
                 () -> order.calculateDeliveryCost(2.0, null));
@@ -86,7 +88,7 @@ public class DeliveryCostStrategyTest {
 
     @Test
     void testCannotChangeDeliveryCostAfterOrderIsDelivered() {
-        Order order = new Order(4, Collections.emptyList());
+        Order order = new Order(4, OrderFixtures.items());
         DistanceBasedDeliveryCostStrategy strategy =
                 new DistanceBasedDeliveryCostStrategy(2.0);
 

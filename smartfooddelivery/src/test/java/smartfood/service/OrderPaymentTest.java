@@ -1,5 +1,7 @@
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,7 +16,6 @@ import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
 import smartfood.domain.Order;
-import smartfood.domain.OrderItem;
 import smartfood.domain.Payment;
 
 class OrderPaymentTest {
@@ -22,7 +23,7 @@ class OrderPaymentTest {
     private final PaymentService payments = mock(PaymentService.class);
     private final OrderService orders = new OrderService(payments);
     private final Order order = new Order(7,
-            Collections.singletonList(new OrderItem(null, 2, 20.0)));
+            Collections.singletonList(OrderFixtures.item(2, 20.0)));
 
     @Test
     void forwardsActualCashOnceAndReturnsReceipt() {

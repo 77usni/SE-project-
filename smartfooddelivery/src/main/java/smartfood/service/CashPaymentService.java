@@ -9,7 +9,10 @@ public class CashPaymentService implements PaymentService {
     public Payment processCashPayment(
             Order order,
             double amountReceived) {
-        PaymentService.validateCashPayment(order, amountReceived);
+        return PaymentService.chargeOnce(order, amountReceived, CashPaymentService::createReceipt);
+    }
+
+    static Payment createReceipt(Order order, double amountReceived) {
 
         double amountDue = order.getTotal();
 

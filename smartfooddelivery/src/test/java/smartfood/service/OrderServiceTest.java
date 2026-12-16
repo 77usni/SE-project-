@@ -42,7 +42,7 @@ public class OrderServiceTest {
     void testPlaceValidOrder() {
         OrderItem item = new OrderItem(availableMeal, 2, 20.0);
 
-        Order order = service.placeOrder(1, Arrays.asList(item));
+        Order order = service.placeOrder(1, Arrays.asList(item), restaurant, "Street 1", "Nablus");
 
         assertNotNull(order);
         assertEquals(1, order.getOrderId());
@@ -60,7 +60,7 @@ public class OrderServiceTest {
         OrderItem item2 = new OrderItem(secondMeal, 3, 10.0);
 
         Order order = service.placeOrder(
-                2, Arrays.asList(item1, item2));
+                2, Arrays.asList(item1, item2), restaurant, "Street 1", "Nablus");
 
         assertEquals(70.0, order.getTotal(), 0.001);
     }
@@ -70,7 +70,7 @@ public class OrderServiceTest {
         OrderItem item = new OrderItem(availableMeal, 2, 5.0);
 
         Order order = service.placeOrder(
-                10, Arrays.asList(item));
+                10, Arrays.asList(item), restaurant, "Street 1", "Nablus");
 
         assertEquals(40.0, order.getTotal(), 0.001);
     }

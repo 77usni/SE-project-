@@ -4,13 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Collections;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class OrderBoundaryTest {
 
-    private final List<OrderItem> items = Collections.singletonList(new OrderItem(null, 2, 10));
+    private final List<OrderItem> items = Collections.singletonList(OrderFixtures.item(2, 10));
     private final Order order = new Order(1, items);
     private final user customer = new user(1, "Ali", "ali@example.org", "test", "CUSTOMER");
 

@@ -2,12 +2,13 @@
 
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +25,7 @@ public class OrderNotificationTest {
                 mock(NotificationService.class);
         OrderNotificationObserver observer =
                 new OrderNotificationObserver(notificationService);
-        Order order = new Order(1, Collections.emptyList());
+        Order order = new Order(1, OrderFixtures.items());
 
         order.addStatusObserver(observer);
         order.confirm();
@@ -43,7 +44,7 @@ public class OrderNotificationTest {
                 mock(NotificationService.class);
         OrderNotificationObserver observer =
                 new OrderNotificationObserver(notificationService);
-        Order order = new Order(2, Collections.emptyList());
+        Order order = new Order(2, OrderFixtures.items());
 
         order.addStatusObserver(observer);
         order.cancel();
@@ -61,7 +62,7 @@ public class OrderNotificationTest {
                 mock(NotificationService.class);
         OrderNotificationObserver observer =
                 new OrderNotificationObserver(notificationService);
-        Order order = new Order(3, Collections.emptyList());
+        Order order = new Order(3, OrderFixtures.items());
 
         order.addStatusObserver(observer);
         order.removeStatusObserver(observer);
@@ -80,7 +81,7 @@ public class OrderNotificationTest {
         user customer = new user(
                 1, "Ali", "ali@example.com", "1234", "CUSTOMER");
         Order order = new Order(
-                4, Collections.emptyList(), customer);
+                4, OrderFixtures.items(), customer);
         Driver driver = new Driver(1, "Ahmad");
 
         order.addStatusObserver(observer);
@@ -99,7 +100,7 @@ public class OrderNotificationTest {
         user customer = new user(
                 2, "Sara", "sara@example.com", "5678", "CUSTOMER");
         Order order = new Order(
-                5, Collections.emptyList(), customer);
+                5, OrderFixtures.items(), customer);
 
         order.addStatusObserver(observer);
         order.confirm();
@@ -120,7 +121,7 @@ public class OrderNotificationTest {
         user customer = new user(
                 3, "Omar", "omar@example.com", "9012", "CUSTOMER");
         Order order = new Order(
-                6, Collections.emptyList(), customer);
+                6, OrderFixtures.items(), customer);
 
         order.addStatusObserver(observer);
         order.confirm();

@@ -1,5 +1,7 @@
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -66,7 +68,7 @@ public class PricingStrategyTest {
 
     @Test
     void testOrderUsesPricingStrategyForFinalTotal() {
-        OrderItem item = new OrderItem(null, 2, 20.0);
+        OrderItem item = OrderFixtures.item(2, 20.0);
         Order order = new Order(
                 1, Collections.singletonList(item));
 
@@ -79,7 +81,7 @@ public class PricingStrategyTest {
 
     @Test
     void testChangingPricingStrategyRecalculatesFromBaseAmount() {
-        OrderItem item = new OrderItem(null, 1, 100.0);
+        OrderItem item = OrderFixtures.item(1, 100.0);
         Order order = new Order(
                 2, Collections.singletonList(item));
 
@@ -93,7 +95,7 @@ public class PricingStrategyTest {
 
     @Test
     void testDeliveryCostIsIncludedBeforePricingIsApplied() {
-        OrderItem item = new OrderItem(null, 1, 100.0);
+        OrderItem item = OrderFixtures.item(1, 100.0);
         Order order = new Order(
                 3, Collections.singletonList(item));
 
@@ -108,7 +110,7 @@ public class PricingStrategyTest {
 
     @Test
     void testCannotApplyPricingAfterOrderIsDelivered() {
-        Order order = new Order(4, Collections.emptyList());
+        Order order = new Order(4, OrderFixtures.items());
 
         order.confirm();
         order.startPreparing();

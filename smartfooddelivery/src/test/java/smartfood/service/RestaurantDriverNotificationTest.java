@@ -86,9 +86,10 @@ class RestaurantDriverNotificationTest {
 
     @Test
     void missingRestaurantAndDriverStillAllowStatusNotification() {
-        Order order = new Order(5, Arrays.asList(new OrderItem(null, 1, 10), item(2, null)));
-        order.addStatusObserver(observer);
-        order.cancel();
+        Order order = mock(Order.class);
+        org.mockito.Mockito.when(order.getItems()).thenReturn(
+                Arrays.asList(new OrderItem(null, 1, 10), item(2, null)));
+        observer.onStatusChanged(order, OrderStatus.PENDING, OrderStatus.CANCELLED);
 
         verify(notifications).notifyStatusChanged(order, OrderStatus.PENDING, OrderStatus.CANCELLED);
         verifyNoMoreInteractions(notifications);

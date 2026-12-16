@@ -42,7 +42,7 @@ public class DriverAssignmentService {
 
         Driver driver = strategy.selectDriver(eligibleDrivers);
 
-        if (driver == null) {
+        if (driver == null || !eligibleDrivers.contains(driver)) {
             throw new IllegalStateException(
                     "No eligible driver is available");
         }

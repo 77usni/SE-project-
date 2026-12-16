@@ -1,0 +1,449 @@
+@startuml
+scale 3800 width
+skinparam shadowing false
+skinparam roundcorner 0
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classHeaderBackgroundColor #D6EAF6
+skinparam classBackgroundColor #FAFCFF
+skinparam classBorderColor #345877
+skinparam ArrowColor #365675
+skinparam packageStyle rectangle
+skinparam packageBackgroundColor #F1F6FA
+skinparam packageBorderColor #93B2C7
+skinparam packageFontColor #185579
+skinparam nodesep 30
+skinparam ranksep 38
+hide empty members
+package "Orders" as boxOrders {
+class Order [[java:smartfood.domain.Order]] {
+	-orderId: int
+	-items: List<OrderItem>
+	-total: double
+	-deliveryDistanceKm: double
+	-deliveryCost: double
+	-statusObservers: List<OrderStatusObserver>
+	+Order(orderId: int, items: List<OrderItem>)
+	#Order(orderId: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails)
+	-validateItems(delivery: DeliveryDetails): double
+	+Order(orderId: int, items: List<OrderItem>, customer: user)
+	+calculateTotal(): double
+	-calculateFoodTotal(): double
+	#getTypeSpecificFee(): double
+	#refreshTotal(): void
+	+calculateDeliveryCost(distanceKm: double, strategy: DeliveryCostStrategy): double
+	+applyPricingStrategy(strategy: PricingStrategy): double
+	-calculatePricedAmount(baseAmount: double, strategy: PricingStrategy): double
+	+cancel(): void
+	+confirm(): void
+	+startPreparing(): void
+	+markReady(): void
+	+markOutForDelivery(): void
+	+markDelivered(): void
+	+assignDriver(driver: Driver): void
+	+addStatusObserver(observer: OrderStatusObserver): void
+	+removeStatusObserver(observer: OrderStatusObserver): void
+	-ensurePriceEditable(): void
+	-ensureNotDelivered(): void
+	-changeStatus(newStatus: OrderStatus): void
+	+recordPayment(receipt: Payment): void
+	+getOrderId(): int
+	+getItems(): List<OrderItem>
+	+getTotal(): double
+	+getDeliveryDistanceKm(): double
+	+getDeliveryCost(): double
+	+setCustomer(customer: user): void
+}
+class StandardOrder [[java:smartfood.domain.StandardOrder]] {
+	+StandardOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails)
+	+StandardOrder(orderId: int, items: List<OrderItem>)
+	+StandardOrder(orderId: int, items: List<OrderItem>, customer: user)
+}
+class ScheduledOrder [[java:smartfood.domain.ScheduledOrder]] {
+	-scheduledDeliveryTime: LocalDateTime
+	+ScheduledOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails, time: LocalDateTime)
+	+ScheduledOrder(orderId: int, items: List<OrderItem>, scheduledDeliveryTime: LocalDateTime)
+	~ScheduledOrder(clock: Clock, orderId: int, items: List<OrderItem>, scheduledDeliveryTime: LocalDateTime)
+	+ScheduledOrder(orderId: int, items: List<OrderItem>, customer: user, scheduledDeliveryTime: LocalDateTime)
+	~ScheduledOrder(clock: Clock, orderId: int, items: List<OrderItem>, customer: user, scheduledDeliveryTime: LocalDateTime)
+	-{static} validateFutureTime(time: LocalDateTime, clock: Clock): LocalDateTime
+	+getScheduledDeliveryTime(): LocalDateTime
+}
+class ExpressOrder [[java:smartfood.domain.ExpressOrder]] {
+	-{static} DEFAULT_EXPRESS_FEE: double
+	-expressFee: double
+	+ExpressOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails)
+	+ExpressOrder(orderId: int, items: List<OrderItem>)
+	+ExpressOrder(orderId: int, items: List<OrderItem>, expressFee: double)
+	+ExpressOrder(orderId: int, items: List<OrderItem>, customer: user)
+	+ExpressOrder(orderId: int, items: List<OrderItem>, customer: user, expressFee: double)
+	-validateExpressFee(fee: double): double
+	#getTypeSpecificFee(): double
+	+getExpressFee(): double
+}
+enum OrderType [[java:smartfood.domain.OrderType]] {
+	STANDARD
+	EXPRESS
+	SCHEDULED
+}
+enum OrderStatus [[java:smartfood.domain.OrderStatus]] {
+	PENDING
+	CONFIRMED
+	PREPARING
+	READY
+	OUT_FOR_DELIVERY
+	DELIVERED
+	CANCELLED
+}
+class user [[java:smartfood.domain.user]] {
+	-id: int
+	-name: String
+	-email: String
+	-password: String
+	-role: String
+	+user(id: int, name: String, email: String, password: String, role: String)
+	+getId(): int
+	+setId(id: int): void
+	+getName(): String
+	+setName(name: String): void
+	+getEmail(): String
+	+setEmail(email: String): void
+	+getPassword(): String
+	+setPassword(password: String): void
+	+getRole(): String
+	+setRole(role: String): void
+}
+}
+package "Drivers" as boxDrivers {
+class Driver [[java:smartfood.domain.Driver]] {
+	-id: int
+	-name: String
+	-distanceToRestaurant: double
+	-speed: double
+	+Driver(id: int, name: String)
+	+Driver(id: int, name: String, distanceToRestaurant: double, speed: double)
+	+getId(): int
+	+getName(): String
+	+getDistanceToRestaurant(): double
+	+getSpeed(): double
+	+canDeliver(order: Order): boolean
+	+isAvailable(): boolean
+	+markBusy(): void
+	+markAvailable(): void
+}
+enum DriverStatus [[java:smartfood.domain.DriverStatus]] {
+	AVAILABLE
+	BUSY
+}
+enum DriverType [[java:smartfood.domain.DriverType]] {
+	GENERIC
+	BICYCLE
+	MOTORCYCLE
+	CAR
+	ELECTRIC_VEHICLE
+}
+class BicycleDriver [[java:smartfood.domain.BicycleDriver]] {
+	-{static} DEFAULT_MAX_DISTANCE_KM: double
+	-maxDeliveryDistanceKm: double
+	+BicycleDriver(id: int, name: String)
+	+BicycleDriver(id: int, name: String, distanceToRestaurant: double, speed: double)
+	+BicycleDriver(id: int, name: String, distanceToRestaurant: double, speed: double, maxDeliveryDistanceKm: double)
+	+canDeliver(order: Order): boolean
+	+getMaxDeliveryDistanceKm(): double
+}
+class CarDriver [[java:smartfood.domain.CarDriver]] {
+	-{static} DEFAULT_MAX_ORDER_UNITS: int
+	-maxOrderUnits: int
+	+CarDriver(id: int, name: String)
+	+CarDriver(id: int, name: String, distanceToRestaurant: double, speed: double)
+	+CarDriver(id: int, name: String, distanceToRestaurant: double, speed: double, maxOrderUnits: int)
+	+canDeliver(order: Order): boolean
+	+getMaxOrderUnits(): int
+}
+class MotorcycleDriver [[java:smartfood.domain.MotorcycleDriver]] {
+	-{static} DEFAULT_MAX_DISTANCE_KM: double
+	-maxDeliveryDistanceKm: double
+	+MotorcycleDriver(id: int, name: String)
+	+MotorcycleDriver(id: int, name: String, distanceToRestaurant: double, speed: double)
+	+MotorcycleDriver(id: int, name: String, distanceToRestaurant: double, speed: double, maxDeliveryDistanceKm: double)
+	+canDeliver(order: Order): boolean
+	+getMaxDeliveryDistanceKm(): double
+}
+class ElectricVehicleDriver [[java:smartfood.domain.ElectricVehicleDriver]] {
+	-{static} DEFAULT_BATTERY_RANGE_KM: double
+	-batteryRangeKm: double
+	+ElectricVehicleDriver(id: int, name: String)
+	+ElectricVehicleDriver(id: int, name: String, distanceToRestaurant: double, speed: double)
+	+ElectricVehicleDriver(id: int, name: String, distanceToRestaurant: double, speed: double, batteryRangeKm: double)
+	+canDeliver(order: Order): boolean
+	+getBatteryRangeKm(): double
+}
+}
+package "Pricing" as boxPricing {
+interface PricingStrategy [[java:smartfood.service.PricingStrategy]] {
+	calculatePrice(baseAmount: double): double
+}
+class ExpressDeliveryPricingStrategy [[java:smartfood.service.ExpressDeliveryPricingStrategy]] {
+	-surchargeRate: double
+	+ExpressDeliveryPricingStrategy(surchargeRate: double)
+	+calculatePrice(baseAmount: double): double
+	-validateAmount(amount: double): void
+}
+class PeakHourPricingStrategy [[java:smartfood.service.PeakHourPricingStrategy]] {
+	-multiplier: double
+	+PeakHourPricingStrategy(multiplier: double)
+	+calculatePrice(baseAmount: double): double
+	-validateAmount(amount: double): void
+}
+class PromotionalPricingStrategy [[java:smartfood.service.PromotionalPricingStrategy]] {
+	-discountRate: double
+	+PromotionalPricingStrategy(discountRate: double)
+	+calculatePrice(baseAmount: double): double
+	-validateAmount(amount: double): void
+}
+class NormalPricingStrategy [[java:smartfood.service.NormalPricingStrategy]] {
+	+calculatePrice(baseAmount: double): double
+	-validateAmount(amount: double): void
+}
+}
+package "Menus" as boxMenus {
+class Meal [[java:smartfood.domain.Meal]] {
+	-id: int
+	-name: String
+	-description: String
+	+Meal(id: int, name: String, description: String)
+	+getId(): int
+	+getName(): String
+	+getDescription(): String
+	+setName(name: String): void
+	+setDescription(description: String): void
+}
+class Restaurant [[java:smartfood.domain.Restaurant]] {
+	-id: int
+	-name: String
+	-isOpen: boolean
+	-menuItems: List<RestaurantMenuItem>
+	-deliveryZone: String
+	-minimumOrderValue: double
+	+Restaurant(id: int, name: String, isOpen: boolean)
+	+getId(): int
+	+setId(id: int): void
+	+getName(): String
+	+setName(name: String): void
+	+isOpen(): boolean
+	+setOpen(open: boolean): void
+	+addMenuItem(item: RestaurantMenuItem): void
+	+getMenuItems(): List<RestaurantMenuItem>
+	+getDeliveryZone(): String
+	+setDeliveryZone(deliveryZone: String): void
+	+getMinimumOrderValue(): double
+	+setMinimumOrderValue(minimumOrderValue: double): void
+}
+class RestaurantMenuItem [[java:smartfood.domain.RestaurantMenuItem]] {
+	-id: int
+	-price: double
+	-available: boolean
+	+RestaurantMenuItem(id: int, restaurant: Restaurant, meal: Meal, price: double, available: boolean)
+	+getId(): int
+	+getPrice(): double
+	+isAvailable(): boolean
+	+setPrice(price: double): void
+	+setAvailable(available: boolean): void
+}
+class OrderItem [[java:smartfood.domain.OrderItem]] {
+	-quantity: int
+	-unitPrice: double
+	+OrderItem(menuItem: RestaurantMenuItem, quantity: int, unitPrice: double)
+	+getQuantity(): int
+	+getUnitPrice(): double
+	+calculateSubtotal(): double
+}
+class MenuService [[java:smartfood.service.MenuService]] {
+	+getAvailableMenuItems(restaurant: Restaurant): List<RestaurantMenuItem>
+}
+class RestaurantService [[java:smartfood.service.RestaurantService]] {
+	+getOpenRestaurants(restaurants: List<Restaurant>): List<Restaurant>
+}
+class DeliveryDetails [[java:smartfood.domain.DeliveryDetails]] {
+	-zone: String
+	+DeliveryDetails(restaurant: Restaurant, address: String, zone: String)
+	~validateFor(source: Restaurant): void
+}
+}
+package "Payments" as boxPayments {
+class OrderService [[java:smartfood.service.OrderService]] {
+	+OrderService()
+	+OrderService(paymentService: PaymentService)
+	+OrderService(paymentService: PaymentService, notifications: NotificationService)
+	+payInCash(order: Order, amountReceived: double): Payment
+	-observe(order: T): T
+	+placeOrder(orderId: int, items: List<OrderItem>): Order
+	+placeOrder(orderId: int, items: List<OrderItem>, restaurant: Restaurant, deliveryAddress: String, customerZone: String): Order
+	+placeOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails): StandardOrder
+	+placeExpressOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails): ExpressOrder
+	+placeScheduledOrder(id: int, items: List<OrderItem>, customer: user, delivery: DeliveryDetails, time: LocalDateTime): ScheduledOrder
+}
+interface PaymentService [[java:smartfood.service.PaymentService]] {
+	validateCashPayment(order: Order, amountReceived: double): void
+	chargeOnce(order: Order, amountReceived: double, processor: PaymentService): Payment
+	processCashPayment(order: Order, amountReceived: double): Payment
+}
+class CashPaymentService [[java:smartfood.service.CashPaymentService]] {
+	+processCashPayment(order: Order, amountReceived: double): Payment
+	~{static} createReceipt(order: Order, amountReceived: double): Payment
+}
+class Payment [[java:smartfood.domain.Payment]] {
+	-orderId: int
+	-amountDue: double
+	-amountReceived: double
+	-changeDue: double
+	-Payment(orderId: int, method: PaymentMethod, amountDue: double, amountReceived: double, status: PaymentStatus, changeDue: double)
+	+{static} completed(orderId: int, amountDue: double, amountReceived: double): Payment
+	+{static} failed(orderId: int, amountDue: double, amountReceived: double): Payment
+	-{static} validateAmounts(orderId: int, amountDue: double, amountReceived: double): void
+	+getOrderId(): int
+	+getAmountDue(): double
+	+getAmountReceived(): double
+	+getChangeDue(): double
+}
+enum PaymentStatus [[java:smartfood.domain.PaymentStatus]] {
+	COMPLETED
+	FAILED
+}
+enum PaymentMethod [[java:smartfood.domain.PaymentMethod]] {
+	CASH
+}
+}
+package "Assignment" as boxAssignment {
+class DriverAssignmentService [[java:smartfood.service.DriverAssignmentService]] {
+	+DriverAssignmentService(strategy: DriverSelectionStrategy)
+	+assignDriver(order: Order, drivers: List<Driver>): Driver
+}
+interface DriverSelectionStrategy [[java:smartfood.service.DriverSelectionStrategy]] {
+	selectDriver(drivers: List<Driver>): Driver
+}
+class FastestDriverStrategy [[java:smartfood.service.FastestDriverStrategy]] {
+	+selectDriver(drivers: List<Driver>): Driver
+}
+class NearestDriverStrategy [[java:smartfood.service.NearestDriverStrategy]] {
+	+selectDriver(drivers: List<Driver>): Driver
+}
+class FirstAvailableDriverStrategy [[java:smartfood.service.FirstAvailableDriverStrategy]] {
+	+selectDriver(drivers: List<Driver>): Driver
+}
+}
+package "Notifications" as boxNotifications {
+interface OrderStatusObserver [[java:smartfood.domain.OrderStatusObserver]] {
+	onStatusChanged(order: Order, previousStatus: OrderStatus, newStatus: OrderStatus): void
+	onDriverAssigned(order: Order, driver: Driver): void
+}
+class OrderNotificationObserver [[java:smartfood.service.OrderNotificationObserver]] {
+	+OrderNotificationObserver(notificationService: NotificationService)
+	+onStatusChanged(order: Order, previousStatus: OrderStatus, newStatus: OrderStatus): void
+	-notifyRestaurants(order: Order, status: OrderStatus): void
+	+onDriverAssigned(order: Order, driver: Driver): void
+}
+interface NotificationService [[java:smartfood.service.NotificationService]] {
+	notifyStatusChanged(order: Order, previousStatus: OrderStatus, newStatus: OrderStatus): void
+	notifyDriverAssigned(customer: user, order: Order, driver: Driver): void
+	notifyRestaurantOrderStatus(restaurant: Restaurant, order: Order, status: OrderStatus): void
+	notifyDriverAssignment(driver: Driver, order: Order): void
+	notifyDriverOrderStatus(driver: Driver, order: Order, status: OrderStatus): void
+	notifyCustomerDeliveryStatus(customer: user, order: Order, status: OrderStatus): void
+}
+class LoggingNotificationService [[java:smartfood.service.LoggingNotificationService]] {
+	-{static} LOG: Logger
+	+notifyStatusChanged(order: Order, previous: OrderStatus, current: OrderStatus): void
+	+notifyDriverAssigned(customer: user, order: Order, driver: Driver): void
+	+notifyRestaurantOrderStatus(restaurant: Restaurant, order: Order, status: OrderStatus): void
+	+notifyDriverAssignment(driver: Driver, order: Order): void
+	+notifyDriverOrderStatus(driver: Driver, order: Order, status: OrderStatus): void
+	+notifyCustomerDeliveryStatus(customer: user, order: Order, status: OrderStatus): void
+}
+}
+package "Delivery" as boxDelivery {
+interface DeliveryCostStrategy [[java:smartfood.service.DeliveryCostStrategy]] {
+	calculateCost(distanceKm: double): double
+}
+class DistanceBasedDeliveryCostStrategy [[java:smartfood.service.DistanceBasedDeliveryCostStrategy]] {
+	-costPerKilometer: double
+	+DistanceBasedDeliveryCostStrategy(costPerKilometer: double)
+	+calculateCost(distanceKm: double): double
+	+getCostPerKilometer(): double
+}
+class loginService [[java:smartfood.service.loginService]] {
+	+login(u: user, email: String, password: String): String
+}
+}
+MotorcycleDriver --> "1" DriverType : getDriverType()
+Driver <|-- MotorcycleDriver
+ElectricVehicleDriver --> "1" DriverType : getDriverType()
+Driver <|-- ElectricVehicleDriver
+CarDriver --> "1" DriverType : getDriverType()
+Driver <|-- CarDriver
+RestaurantMenuItem --> "1" Restaurant : restaurant
+RestaurantMenuItem --> "1" Meal : meal
+RestaurantMenuItem --> "1" Restaurant : getRestaurant()
+RestaurantMenuItem --> "1" Meal : getMeal()
+DeliveryDetails --> "1" Restaurant : restaurant
+OrderItem --> "1" RestaurantMenuItem : menuItem
+OrderItem --> "1" RestaurantMenuItem : getMenuItem()
+StandardOrder --> "1" OrderType : getOrderType()
+Order <|-- StandardOrder
+ScheduledOrder --> "1" OrderType : getOrderType()
+Order <|-- ScheduledOrder
+Driver --> "1" DriverStatus : status
+Driver --> "1" DriverStatus : getStatus()
+Driver --> "1" DriverType : getDriverType()
+BicycleDriver --> "1" DriverType : getDriverType()
+Driver <|-- BicycleDriver
+Payment --> "1" PaymentMethod : method
+Payment --> "1" PaymentStatus : status
+Payment --> "1" PaymentMethod : getMethod()
+Payment --> "1" PaymentStatus : getStatus()
+ExpressOrder --> "1" OrderType : getOrderType()
+Order <|-- ExpressOrder
+Order --> "1" OrderStatus : status
+Order --> "0..1" Driver : assignedDriver
+Order --> "0..1" user : customer
+Order --> "0..1" PricingStrategy : pricingStrategy
+Order --> "0..1" Payment : completedPayment
+Order --> "0..1" Payment : getCompletedPayment()
+Order --> "1" OrderStatus : getStatus()
+Order --> "0..1" Driver : getAssignedDriver()
+Order --> "0..1" user : getCustomer()
+Order --> "1" OrderType : getOrderType()
+PricingStrategy <|.. PromotionalPricingStrategy
+PricingStrategy <|.. NormalPricingStrategy
+DriverAssignmentService --> "1" DriverSelectionStrategy : strategy
+NotificationService <|.. LoggingNotificationService
+DriverSelectionStrategy <|.. FirstAvailableDriverStrategy
+PaymentService <|.. CashPaymentService
+OrderNotificationObserver --> "1" NotificationService : notificationService
+OrderStatusObserver <|.. OrderNotificationObserver
+PricingStrategy <|.. PeakHourPricingStrategy
+DriverSelectionStrategy <|.. NearestDriverStrategy
+OrderService --> "1" PaymentService : paymentService
+OrderService --> "1" OrderNotificationObserver : observer
+DeliveryCostStrategy <|.. DistanceBasedDeliveryCostStrategy
+PricingStrategy <|.. ExpressDeliveryPricingStrategy
+DriverSelectionStrategy <|.. FastestDriverStrategy
+Restaurant --> "0..*" RestaurantMenuItem : menuItems
+Order --> "1..*" OrderItem : items
+Order --> "0..*" OrderStatusObserver : statusObservers
+
+BicycleDriver -[hidden]down-> MotorcycleDriver
+CarDriver -[hidden]down-> ElectricVehicleDriver
+StandardOrder -[hidden]down-> ScheduledOrder
+OrderType -[hidden]down-> PricingStrategy
+DriverType -[hidden]down-> DriverAssignmentService
+NormalPricingStrategy -[hidden]down-> OrderService
+CashPaymentService -[hidden]down-> Payment
+PaymentMethod -[hidden]down-> OrderStatusObserver
+NearestDriverStrategy -[hidden]down-> DeliveryCostStrategy
+DriverType -[hidden]down-> OrderItem
+MenuService -[hidden]down-> RestaurantService
+RestaurantService -[hidden]down-> Meal
+DistanceBasedDeliveryCostStrategy -[hidden]down-> loginService
+@enduml
+

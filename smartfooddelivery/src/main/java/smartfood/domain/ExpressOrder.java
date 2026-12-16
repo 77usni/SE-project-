@@ -7,6 +7,13 @@ public class ExpressOrder extends Order {
     private static final double DEFAULT_EXPRESS_FEE = 5.0;
     private final double expressFee;
 
+    public ExpressOrder(int id, List<OrderItem> items, user customer,
+            DeliveryDetails delivery) {
+        super(id, items, customer, delivery);
+        this.expressFee = DEFAULT_EXPRESS_FEE;
+        refreshTotal();
+    }
+
     public ExpressOrder(int orderId, List<OrderItem> items) {
         this(orderId, items, DEFAULT_EXPRESS_FEE);
     }

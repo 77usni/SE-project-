@@ -15,7 +15,7 @@ public class OrderTypeRulesTest {
 
     @Test
     void testStandardOrderUsesNormalDeliveryCost() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         StandardOrder order = new StandardOrder(
                 1, Collections.singletonList(item));
 
@@ -29,7 +29,7 @@ public class OrderTypeRulesTest {
 
     @Test
     void testExpressOrderAddsDefaultFee() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         ExpressOrder order = new ExpressOrder(
                 2, Collections.singletonList(item));
 
@@ -45,7 +45,7 @@ public class OrderTypeRulesTest {
 
     @Test
     void testCustomExpressFeeIsIncludedInPromotionalPrice() {
-        OrderItem item = new OrderItem(null, 1, 20.0);
+        OrderItem item = OrderFixtures.item(1, 20.0);
         ExpressOrder order = new ExpressOrder(
                 3,
                 Collections.singletonList(item),
@@ -62,7 +62,7 @@ public class OrderTypeRulesTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new ExpressOrder(
                         4,
-                        Collections.emptyList(),
+                        OrderFixtures.items(),
                         -1.0));
     }
 
@@ -71,13 +71,13 @@ public class OrderTypeRulesTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new ScheduledOrder(
                         5,
-                        Collections.emptyList(),
+                        OrderFixtures.items(),
                         null));
 
         assertThrows(IllegalArgumentException.class,
                 () -> new ScheduledOrder(
                         6,
-                        Collections.emptyList(),
+                        OrderFixtures.items(),
                         LocalDateTime.now().minusMinutes(1)));
     }
 
@@ -87,7 +87,7 @@ public class OrderTypeRulesTest {
                 LocalDateTime.now().plusHours(2);
         ScheduledOrder order = new ScheduledOrder(
                 7,
-                Collections.emptyList(),
+                OrderFixtures.items(),
                 deliveryTime);
 
         assertEquals(OrderType.SCHEDULED, order.getOrderType());

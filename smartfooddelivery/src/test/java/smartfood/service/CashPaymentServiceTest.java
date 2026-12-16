@@ -1,5 +1,7 @@
 package smartfood.service;
 
+import smartfood.domain.OrderFixtures;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -92,7 +94,7 @@ public class CashPaymentServiceTest {
     }
 
     private Order createOrder(double price) {
-        OrderItem item = new OrderItem(null, 1, price);
+        OrderItem item = OrderFixtures.item(1, price);
         return new Order(1, Collections.singletonList(item));
     }
 }
