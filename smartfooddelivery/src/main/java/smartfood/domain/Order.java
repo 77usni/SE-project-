@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import smartfood.service.DeliveryCostStrategy;
+import smartfood.service.PaymentService;
 import smartfood.service.PricingStrategy;
 
 public class Order {
@@ -308,6 +309,29 @@ public class Order {
             observer.onStatusChanged(
                     this, previousStatus, newStatus);
         }
+    }
+
+    /**
+     * Serializes cash attempts on this order, including receipt validation.
+     * A failed receipt leaves the order eligible for a later attempt.
+     *
+     * @param amountReceived cash tendered for this order
+     * @param processor payment provider for this attempt
+     * @return the receipt issued by the provider
+     * @throws IllegalStateException if the order is cancelled or already paid
+     * @throws IllegalArgumentException if the amount or receipt is invalid
+     */
+    public synchronized Payment chargeCashOnce(double amountReceived, PaymentService processor) {
+        PaymentService.validateCashPayment(this, amountReceived);
+        Payment receipt = processor.processCashPayment(this, amountReceived);
+        if (receipt == null || receipt.getAmountReceived() != amountReceived) {
+            throw new IllegalArgumentException("Receipt does not match the cash received");
+        }
+        // A direct cash processor may already have recorded this exact receipt.
+        if (completedPayment != receipt) {
+            recordPayment(receipt);
+        }
+        return receipt;
     }
 
     public synchronized Payment getCompletedPayment() {

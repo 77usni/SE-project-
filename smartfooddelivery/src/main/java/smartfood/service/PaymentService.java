@@ -33,18 +33,7 @@ public interface PaymentService {
         if (order == null) {
             throw new IllegalArgumentException("Order cannot be null");
         }
-        synchronized (order) {
-            validateCashPayment(order, amountReceived);
-            Payment receipt = processor.processCashPayment(order, amountReceived);
-            if (receipt == null || receipt.getAmountReceived() != amountReceived) {
-                throw new IllegalArgumentException("Receipt does not match the cash received");
-            }
-            // A cash processor can also be called directly and may have recorded this receipt.
-            if (order.getCompletedPayment() != receipt) {
-                order.recordPayment(receipt);
-            }
-            return receipt;
-        }
+        return order.chargeCashOnce(amountReceived, processor);
     }
 
     Payment processCashPayment(Order order, double amountReceived);
